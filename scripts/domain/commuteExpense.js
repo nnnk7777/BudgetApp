@@ -21,7 +21,9 @@ function buildAutomaticCommutePlannedExpenses(startDate, endDate, calendarEvents
         var hasLeave;
         var hasWorkOverride;
 
-        if (COMMUTE_OFFICE_WEEKDAYS.indexOf(date.getDay()) === -1 || hasJapanesePublicHolidayOnDate(holidayEvents, date)) {
+        if (COMMUTE_OFFICE_WEEKDAYS.indexOf(date.getDay()) === -1 ||
+            isYearEndNewYearBreak(date) ||
+            hasJapanesePublicHolidayOnDate(holidayEvents, date)) {
             date.setDate(date.getDate() + 1);
             continue;
         }
@@ -46,6 +48,13 @@ function buildAutomaticCommutePlannedExpenses(startDate, endDate, calendarEvents
     }
 
     return expenses;
+}
+
+function isYearEndNewYearBreak(date) {
+    var month = date.getMonth();
+    var day = date.getDate();
+
+    return (month === 11 && day >= 28) || (month === 0 && day <= 3);
 }
 
 function hasJapanesePublicHolidayOnDate(events, date) {
