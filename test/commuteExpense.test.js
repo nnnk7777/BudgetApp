@@ -77,6 +77,28 @@ test('祝日カレンダー上の行事でも国民の祝日でなければ除�
     assert.equal(expenses.length, 1);
 });
 
+test('12月28日から1月3日までは休日出勤の予定があっても通勤費を見込まない', () => {
+    const context = loadCommuteExpense();
+    const decemberExpenses = context.buildAutomaticCommutePlannedExpenses(
+        new Date(2026, 11, 28),
+        new Date(2027, 0, 5),
+        [],
+        []
+    );
+    const januaryExpenses = context.buildAutomaticCommutePlannedExpenses(
+        new Date(2027, 11, 27),
+        new Date(2028, 0, 6),
+        [createEvent('休日出勤', new Date(2028, 0, 3))],
+        []
+    );
+
+    assert.deepEqual(Array.from(decemberExpenses, (entry) => entry.date), [new Date(2027, 0, 4)]);
+    assert.deepEqual(Array.from(januaryExpenses, (entry) => entry.date), [
+        new Date(2027, 11, 27),
+        new Date(2028, 0, 5)
+    ]);
+});
+
 test('午前休・午後休・半休も通勤なしとして扱う', () => {
     const context = loadCommuteExpense();
     const monday = new Date(2026, 8, 7);
