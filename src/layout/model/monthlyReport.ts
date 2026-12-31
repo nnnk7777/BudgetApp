@@ -68,9 +68,9 @@ export class MonthlyReport extends MonthlyDataBase {
         const range = this.sheet.getRange(
             this.options.initialRowNumber,
             this.options.initialColumnNumber,
-            maxRows,
+            maxRows - this.options.initialRowNumber + 1,
             1
-        ); // 1行目から最終行までのJ列を取得
+        ); // 月見出し行から最終行までの範囲を取得
         range.setBorder(
             null,
             true,
