@@ -77,6 +77,9 @@ export class BudgetReportService {
             }
         }
 
+        // 新規のスプレッドシートでも既存の書式初期化範囲を確保する。
+        this.ensureSheetGridSize(this.budgetReportSheet, 2000, 56);
+        this.ensureSheetGridSize(this.categorySummarySheet, 2000, 56);
         this.clearBudgetSheetStyles();
 
         // 12ヶ月分の budgetReport を作成する。
@@ -104,6 +107,21 @@ export class BudgetReportService {
         this.budgetReportSheet.clearConditionalFormatRules();
         this.budgetReportSheet.getRange("A1:BD2000").clearDataValidations();
         this.budgetReportSheet.getRange("A1:BD2000").clearFormat();
+    }
+
+    private ensureSheetGridSize(
+        sheet: GoogleAppsScript.Spreadsheet.Sheet,
+        minRows: number,
+        minColumns: number
+    ): void {
+        const rows = sheet.getMaxRows();
+        const columns = sheet.getMaxColumns();
+        if (rows < minRows) {
+            sheet.insertRowsAfter(rows, minRows - rows);
+        }
+        if (columns < minColumns) {
+            sheet.insertColumnsAfter(columns, minColumns - columns);
+        }
     }
 
     private initMonthlyReports(): void {
